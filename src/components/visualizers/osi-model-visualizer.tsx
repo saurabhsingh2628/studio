@@ -128,7 +128,7 @@ export function OsiModelVisualizer() {
                         <CardContent>
                             <p className="font-semibold">{activeLayer.name}</p>
                             <p>{activeLayer.details}</p>
-                            <AIAssistant concept={`OSI Model ${activeLayer.name} Layer`} />
+                            <AIAssistant activityType="simulation" topic={`OSI Model ${activeLayer.name} Layer`} />
                         </CardContent>
                     </Card>
 

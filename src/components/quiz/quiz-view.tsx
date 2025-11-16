@@ -94,7 +94,12 @@ export function QuizView({ questions }: { questions: Question[] }) {
                 <AlertTitle>{isCorrect ? 'Correct!' : 'Incorrect'}</AlertTitle>
                 <AlertDescription>
                     {currentQuestion.explanation}
-                    {!isCorrect && <AIAssistant concept={currentQuestion.question}/>}
+                    {!isCorrect && <AIAssistant 
+                                      activityType="quiz" 
+                                      topic={currentQuestion.question}
+                                      userAnswer={selectedAnswer || ''}
+                                      performanceMetrics={`Got question ${currentQuestionIndex+1} incorrect.`}
+                                      />}
                 </AlertDescription>
             </Alert>
             )}
