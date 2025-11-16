@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, Pause, RotateCcw, ArrowRight, Server, Computer, Mail, Check, AlertTriangle, Package } from 'lucide-react';
+import { Play, Pause, RotateCcw, ArrowRight, Server, Computer, Mail, Check, AlertTriangle, Package, XCircle } from 'lucide-react';
 import { AIAssistant } from '../shared/ai-assistant';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -296,6 +296,139 @@ function SlidingWindowVisualizer() {
   )
 }
 
+type UdpPacketStatus = 'unsent' | 'sending' | 'sent' | 'dropped';
+type UdpPacket = { id: number; status: UdpPacketStatus };
+
+function UdpVisualizer() {
+  const [packets, setPackets] = useState<UdpPacket[]>([]);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [info, setInfo] = useState('Ready to start simulation.');
+
+  useEffect(() => {
+    resetAnimation();
+  }, []);
+
+  const resetAnimation = () => {
+    setIsAnimating(false);
+    setPackets(Array.from({ length: 8 }, (_, i) => ({ id: i, status: 'unsent' })));
+    setInfo('Ready to start UDP simulation.');
+  };
+  
+  const toggleAnimation = () => {
+    const isFinished = !packets.some(p => p.status === 'unsent' || p.status === 'sending');
+    if (isFinished) {
+      resetAnimation();
+      setTimeout(() => setIsAnimating(true), 100);
+    } else {
+      setIsAnimating(!isAnimating);
+      setInfo(isAnimating ? 'Animation paused.' : 'Sending UDP datagrams...');
+    }
+  };
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isAnimating) {
+      timer = setTimeout(() => {
+        const firstUnsentIndex = packets.findIndex(p => p.status === 'unsent');
+        if (firstUnsentIndex !== -1) {
+          const newPackets = [...packets];
+          newPackets[firstUnsentIndex].status = 'sending';
+          setPackets(newPackets);
+          setInfo(`Sending datagram ${firstUnsentIndex + 1}...`);
+          
+          setTimeout(() => {
+            const dropPacket = Math.random() < 0.2; // 20% chance of dropping
+            const finalStatus = dropPacket ? 'dropped' : 'sent';
+            
+            setPackets(prevPackets => {
+                const finalPackets = [...prevPackets];
+                finalPackets[firstUnsentIndex].status = finalStatus;
+                return finalPackets;
+            });
+
+            setInfo(finalStatus === 'dropped' 
+              ? `Datagram ${firstUnsentIndex + 1} was lost in transit!` 
+              : `Datagram ${firstUnsentIndex + 1} arrived at the server.`
+            );
+
+          }, 1000);
+
+        } else {
+          setIsAnimating(false);
+          setInfo('All datagrams have been sent.');
+        }
+      }, 500);
+    }
+    return () => clearTimeout(timer);
+  }, [isAnimating, packets]);
+
+  const simulationData = `Packets: ${packets.map(p => `${p.id}: ${p.status}`).join(', ')}`;
+
+  return (
+     <Card>
+      <CardHeader>
+        <CardTitle>UDP Data Transfer</CardTitle>
+        <CardDescription>See how UDP sends datagrams without establishing a connection, highlighting its speed and unreliability.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="relative flex justify-between items-center h-60 bg-muted rounded-md p-8 overflow-hidden">
+          {/* Client */}
+          <div className="flex flex-col items-center gap-2 z-10">
+            <Computer className="w-12 h-12" />
+            <span className="font-semibold">Client</span>
+          </div>
+
+          {/* Server */}
+          <div className="flex flex-col items-center gap-2 z-10">
+            <Server className="w-12 h-12" />
+            <span className="font-semibold">Server</span>
+          </div>
+
+          {/* Packets */}
+          {packets.map((packet, index) => (
+             packet.status !== 'unsent' && (
+              <div
+                key={packet.id}
+                className={cn(
+                  'absolute top-1/3 flex items-center gap-2 p-2 rounded-lg bg-card border shadow-md transition-all duration-1000 ease-in-out',
+                  packet.status === 'sending' && 'left-1/2 -translate-x-1/2',
+                  packet.status === 'sent' && 'right-[100px]',
+                  packet.status === 'dropped' && 'left-1/2 -translate-x-1/2 opacity-0 scale-50',
+                  packet.status !== 'sending' && 'left-[100px]',
+                )}
+                style={{top: `${20 + (index % 4) * 15}%`}}
+              >
+                {packet.status === 'dropped' 
+                    ? <XCircle className="w-5 h-5 text-destructive" /> 
+                    : <Mail className="w-5 h-5 text-primary" />
+                }
+                <p className="font-bold text-sm">DG {packet.id + 1}</p>
+              </div>
+            )
+          ))}
+        </div>
+        <div className="p-4 border rounded-lg min-h-[6rem] text-center">
+            <p className="font-medium">{info}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={toggleAnimation}>
+            {isAnimating ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+            {isAnimating ? 'Pause' : !packets.some(p=>p.status === 'unsent') ? 'Replay' : 'Play'}
+          </Button>
+          <Button onClick={resetAnimation} variant="outline">
+            <RotateCcw className="mr-2" /> Reset
+          </Button>
+          <AIAssistant 
+            activityType="simulation" 
+            topic="UDP Protocol"
+            simulationData={simulationData}
+            performanceMetrics="User is viewing the UDP Protocol simulation." />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export function TcpIpVisualizer() {
   return (
     <Tabs defaultValue="handshake">
@@ -311,23 +444,7 @@ export function TcpIpVisualizer() {
         <SlidingWindowVisualizer />
       </TabsContent>
       <TabsContent value="udp">
-        <Card>
-          <CardHeader>
-            <CardTitle>UDP Data Transfer</CardTitle>
-            <CardDescription>See how UDP sends datagrams without establishing a connection, highlighting its speed and unreliability.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="flex justify-center items-center h-60 bg-muted rounded-md border-2 border-dashed">
-                <p className="text-muted-foreground">Animation area: Coming Soon</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button disabled>
-                  <Play className="mr-2 h-4 w-4" /> Start Simulation
-              </Button>
-              <AIAssistant activityType="simulation" topic="UDP Protocol" performanceMetrics="User is viewing the UDP Protocol simulation." />
-            </div>
-          </CardContent>
-        </Card>
+        <UdpVisualizer />
       </TabsContent>
     </Tabs>
   );
