@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { PlayCircle } from 'lucide-react';
 import { AIAssistant } from '../shared/ai-assistant';
+import { ErrorDetectionVisualizer } from './error-detection-visualizer';
 
 
 export function ErrorControlVisualizer() {
@@ -15,25 +16,7 @@ export function ErrorControlVisualizer() {
         <TabsTrigger value="arq">ARQ Protocols</TabsTrigger>
       </TabsList>
       <TabsContent value="detection">
-        <Card>
-          <CardHeader>
-            <CardTitle>Error Detection Codes</CardTitle>
-            <CardDescription>
-              Explore how parity checks, checksums, and CRC work to detect bit errors.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-center items-center h-60 bg-muted rounded-md border-2 border-dashed">
-                <p className="text-muted-foreground">Interactive area: Coming Soon</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button disabled>
-                  <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
-              </Button>
-              <AIAssistant activityType="simulation" topic="Error Detection Codes" performanceMetrics="User is viewing the error detection simulation." />
-            </div>
-          </CardContent>
-        </Card>
+        <ErrorDetectionVisualizer />
       </TabsContent>
       <TabsContent value="arq">
         <Card>
