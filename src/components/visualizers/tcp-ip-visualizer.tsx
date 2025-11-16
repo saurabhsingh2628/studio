@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Play, Pause, RotateCcw, ArrowRight, Server, Computer, Mail } from 'lucide-react';
+import { Play, Pause, RotateCcw, ArrowRight, Server, Computer, Mail, Check, AlertTriangle, Package } from 'lucide-react';
 import { AIAssistant } from '../shared/ai-assistant';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -155,6 +155,139 @@ function HandshakeVisualizer() {
   );
 }
 
+const TOTAL_PACKETS = 12;
+const WINDOW_SIZE = 4;
+
+type PacketStatus = 'unsent' | 'sent' | 'acked';
+
+function SlidingWindowVisualizer() {
+  const [packets, setPackets] = useState<PacketStatus[]>(Array(TOTAL_PACKETS).fill('unsent'));
+  const [windowStart, setWindowStart] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [info, setInfo] = useState('Ready to start simulation.');
+
+  const resetAnimation = () => {
+    setIsAnimating(false);
+    setPackets(Array(TOTAL_PACKETS).fill('unsent'));
+    setWindowStart(0);
+    setInfo('Ready to start simulation.');
+  };
+
+  const toggleAnimation = () => {
+      if(isAnimating) {
+        setIsAnimating(false);
+        setInfo('Animation paused.');
+      } else {
+        setIsAnimating(true);
+        setInfo('Starting data transfer...');
+      }
+  };
+  
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isAnimating) {
+      timer = setTimeout(() => {
+        const newPackets = [...packets];
+        let newWindowStart = windowStart;
+        let somethingChanged = false;
+
+        // Try to send new packets within the window
+        for (let i = windowStart; i < windowStart + WINDOW_SIZE && i < TOTAL_PACKETS; i++) {
+          if (newPackets[i] === 'unsent') {
+            newPackets[i] = 'sent';
+            setInfo(`Sending packet ${i + 1}.`);
+            somethingChanged = true;
+            break; 
+          }
+        }
+
+        // If nothing was sent, try to ACK a sent packet
+        if (!somethingChanged) {
+            if (newPackets[windowStart] === 'sent') {
+                newPackets[windowStart] = 'acked';
+                setInfo(`Packet ${windowStart + 1} acknowledged.`);
+                newWindowStart++;
+                somethingChanged = true;
+            }
+        }
+        
+        if (somethingChanged) {
+            setPackets(newPackets);
+            setWindowStart(newWindowStart);
+        } else {
+            // All packets sent and acked
+            setIsAnimating(false);
+            setInfo('All packets successfully transferred and acknowledged.');
+        }
+
+      }, 1500);
+    }
+    return () => clearTimeout(timer);
+  }, [isAnimating, packets, windowStart]);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>TCP Data Transfer (Sliding Window)</CardTitle>
+        <CardDescription>Visualize how TCP uses a sliding window for reliable, ordered data delivery.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-col gap-4">
+          <div>
+            <h4 className="font-semibold mb-2">Data Packets</h4>
+            <div className="flex flex-wrap gap-2">
+              {packets.map((status, index) => (
+                <div
+                  key={index}
+                  className={cn(
+                    "w-12 h-12 flex flex-col items-center justify-center rounded-md border-2 transition-all duration-300",
+                    status === 'unsent' && 'bg-muted text-muted-foreground',
+                    status === 'sent' && 'bg-blue-500/20 border-blue-500 text-blue-500',
+                    status === 'acked' && 'bg-green-500/20 border-green-500 text-green-500',
+                  )}
+                >
+                  <span className="font-bold text-sm">P{index + 1}</span>
+                   {status === 'acked' && <Check className="w-4 h-4" />}
+                   {status === 'sent' && <Package className="w-4 h-4 animate-pulse" />}
+                </div>
+              ))}
+            </div>
+          </div>
+           <div>
+              <h4 className="font-semibold mb-2">Sliding Window</h4>
+               <div className="relative h-14 p-1 bg-muted rounded-md">
+                   <div className="absolute top-1 h-12 bg-primary/20 border-2 border-primary rounded-md transition-all duration-500 ease-in-out"
+                       style={{ 
+                           width: `${(WINDOW_SIZE / TOTAL_PACKETS) * 100}%`,
+                           left: `${(windowStart / TOTAL_PACKETS) * 100}%`
+                        }}
+                    >
+                        <div className="text-xs text-primary-foreground text-center pt-2.5 font-semibold">Window</div>
+                    </div>
+               </div>
+           </div>
+        </div>
+        <div className="p-4 border rounded-lg min-h-[6rem] text-center">
+            <p className="font-medium">{info}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={toggleAnimation} disabled={windowStart >= TOTAL_PACKETS}>
+            {isAnimating ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+            {isAnimating ? 'Pause' : 'Play'}
+          </Button>
+          <Button onClick={resetAnimation} variant="outline">
+            <RotateCcw className="mr-2" /> Reset
+          </Button>
+          <AIAssistant 
+            activityType="simulation" 
+            topic="TCP Sliding Window"
+            simulationData={`Window Start: ${windowStart}, Packets status: ${packets.join(', ')}`}
+            performanceMetrics="User is viewing the TCP Sliding Window simulation." />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export function TcpIpVisualizer() {
   return (
@@ -168,23 +301,7 @@ export function TcpIpVisualizer() {
         <HandshakeVisualizer />
       </TabsContent>
       <TabsContent value="transfer">
-        <Card>
-          <CardHeader>
-            <CardTitle>TCP Data Transfer (Sliding Window)</CardTitle>
-            <CardDescription>Visualize how TCP uses a sliding window for reliable, ordered data delivery, and handles packet loss.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-center items-center h-60 bg-muted rounded-md border-2 border-dashed">
-                <p className="text-muted-foreground">Animation area: Coming Soon</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button disabled>
-                  <Play className="mr-2 h-4 w-4" /> Start Simulation
-              </Button>
-              <AIAssistant activityType="simulation" topic="TCP Sliding Window" performanceMetrics="User is viewing the TCP Sliding Window simulation." />
-            </div>
-          </CardContent>
-        </Card>
+        <SlidingWindowVisualizer />
       </TabsContent>
       <TabsContent value="udp">
         <Card>
