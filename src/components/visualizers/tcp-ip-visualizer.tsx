@@ -174,7 +174,10 @@ function SlidingWindowVisualizer() {
   };
 
   const toggleAnimation = () => {
-      if(isAnimating) {
+      if (windowStart >= TOTAL_PACKETS) {
+        resetAnimation();
+        setTimeout(() => setIsAnimating(true), 100);
+      } else if(isAnimating) {
         setIsAnimating(false);
         setInfo('Animation paused.');
       } else {
@@ -214,7 +217,11 @@ function SlidingWindowVisualizer() {
         if (somethingChanged) {
             setPackets(newPackets);
             setWindowStart(newWindowStart);
-        } else {
+        } else if (windowStart < TOTAL_PACKETS) {
+            // This case handles when all sent packets are acked but there are more packets to send.
+             // It will try to send a new packet in the next cycle.
+        }
+        else {
             // All packets sent and acked
             setIsAnimating(false);
             setInfo('All packets successfully transferred and acknowledged.');
@@ -271,9 +278,9 @@ function SlidingWindowVisualizer() {
             <p className="font-medium">{info}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={toggleAnimation} disabled={windowStart >= TOTAL_PACKETS}>
+          <Button onClick={toggleAnimation} disabled={isAnimating && windowStart >= TOTAL_PACKETS}>
             {isAnimating ? <Pause className="mr-2" /> : <Play className="mr-2" />}
-            {isAnimating ? 'Pause' : 'Play'}
+            {isAnimating ? 'Pause' : windowStart >= TOTAL_PACKETS ? 'Replay' : 'Play'}
           </Button>
           <Button onClick={resetAnimation} variant="outline">
             <RotateCcw className="mr-2" /> Reset
