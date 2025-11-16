@@ -76,6 +76,8 @@ export function OsiModelVisualizer() {
     return structure;
   };
 
+  const simulationData = `Current step: ${step}, Direction: ${direction}, Active Layer: ${activeLayer.name}`;
+
   return (
     <Tabs defaultValue="visualizer">
         <TabsList>
@@ -128,7 +130,12 @@ export function OsiModelVisualizer() {
                         <CardContent>
                             <p className="font-semibold">{activeLayer.name}</p>
                             <p>{activeLayer.details}</p>
-                            <AIAssistant activityType="simulation" topic={`OSI Model ${activeLayer.name} Layer`} />
+                            <AIAssistant 
+                              activityType="simulation" 
+                              topic={`OSI Model ${activeLayer.name} Layer`}
+                              simulationData={simulationData}
+                              performanceMetrics={`Viewing details for ${activeLayer.name} layer.`}
+                            />
                         </CardContent>
                     </Card>
 

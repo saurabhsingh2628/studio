@@ -30,7 +30,7 @@ export function ErrorControlVisualizer() {
               <Button disabled>
                   <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
               </Button>
-              <AIAssistant activityType="simulation" topic="Error Detection Codes" />
+              <AIAssistant activityType="simulation" topic="Error Detection Codes" performanceMetrics="User is viewing the error detection simulation." />
             </div>
           </CardContent>
         </Card>
@@ -51,7 +51,7 @@ export function ErrorControlVisualizer() {
               <Button disabled>
                   <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
               </Button>
-               <AIAssistant activityType="simulation" topic="ARQ Protocols" />
+               <AIAssistant activityType="simulation" topic="ARQ Protocols" performanceMetrics="User is viewing the ARQ protocols simulation." />
             </div>
           </CardContent>
         </Card>

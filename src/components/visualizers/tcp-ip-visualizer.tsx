@@ -28,7 +28,7 @@ export function TcpIpVisualizer() {
               <Button disabled>
                   <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
               </Button>
-              <AIAssistant activityType="simulation" topic="TCP 3-Way Handshake" />
+              <AIAssistant activityType="simulation" topic="TCP 3-Way Handshake" performanceMetrics="User is viewing the TCP 3-Way Handshake simulation." />
             </div>
           </CardContent>
         </Card>
@@ -47,7 +47,7 @@ export function TcpIpVisualizer() {
               <Button disabled>
                   <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
               </Button>
-              <AIAssistant activityType="simulation" topic="TCP Sliding Window" />
+              <AIAssistant activityType="simulation" topic="TCP Sliding Window" performanceMetrics="User is viewing the TCP Sliding Window simulation." />
             </div>
           </CardContent>
         </Card>
@@ -66,7 +66,7 @@ export function TcpIpVisualizer() {
               <Button disabled>
                   <PlayCircle className="mr-2 h-4 w-4" /> Start Simulation
               </Button>
-              <AIAssistant activityType="simulation" topic="UDP Protocol" />
+              <AIAssistant activityType="simulation" topic="UDP Protocol" performanceMetrics="User is viewing the UDP Protocol simulation." />
             </div>
           </CardContent>
         </Card>
