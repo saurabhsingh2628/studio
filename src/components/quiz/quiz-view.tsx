@@ -1,13 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { AIAssistant } from '@/components/shared/ai-assistant';
 import { Progress } from '@/components/ui/progress';
+import { getQuizFeedback } from '@/ai/quiz-feedback-flow';
 
 type Question = {
   question: string;
@@ -15,6 +16,57 @@ type Question = {
   answer: string;
   explanation: string;
 };
+
+function QuizResults({ score, totalQuestions, onReset }: { score: number, totalQuestions: number, onReset: () => void }) {
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeedback = async () => {
+      setIsLoading(true);
+      try {
+        const result = await getQuizFeedback({ score, totalQuestions });
+        setFeedback(result.feedback);
+      } catch (error) {
+        console.error("Failed to get quiz feedback:", error);
+        setFeedback("Could not load AI feedback at this time.");
+      }
+      setIsLoading(false);
+    };
+    fetchFeedback();
+  }, [score, totalQuestions]);
+
+
+  return (
+    <Card className="w-full max-w-2xl mx-auto">
+      <CardHeader>
+        <CardTitle>Quiz Complete!</CardTitle>
+      </CardHeader>
+      <CardContent className="text-center space-y-4">
+        <p className="text-4xl font-bold">{Math.round((score / totalQuestions) * 100)}%</p>
+        <p className="text-xl">Your score: {score} out of {totalQuestions}</p>
+        <Card className="text-left">
+          <CardHeader>
+            <CardTitle className="text-lg">AI Performance Review</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Analyzing your results...</span>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{feedback}</p>
+            )}
+          </CardContent>
+        </Card>
+      </CardContent>
+      <CardFooter>
+        <Button onClick={onReset} className="mx-auto">Try Again</Button>
+      </CardFooter>
+    </Card>
+  )
+}
 
 export function QuizView({ questions }: { questions: Question[] }) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -48,20 +100,7 @@ export function QuizView({ questions }: { questions: Question[] }) {
   }
 
   if (currentQuestionIndex >= questions.length) {
-    return (
-      <Card className="w-full max-w-2xl mx-auto">
-        <CardHeader>
-          <CardTitle>Quiz Complete!</CardTitle>
-        </CardHeader>
-        <CardContent className="text-center space-y-4">
-          <p className="text-4xl font-bold">{Math.round((score / questions.length) * 100)}%</p>
-          <p className="text-xl">Your score: {score} out of {questions.length}</p>
-        </CardContent>
-        <CardFooter>
-            <Button onClick={resetQuiz} className="mx-auto">Try Again</Button>
-        </CardFooter>
-      </Card>
-    )
+    return <QuizResults score={score} totalQuestions={questions.length} onReset={resetQuiz} />;
   }
   
   const progress = ((currentQuestionIndex) / questions.length) * 100;
