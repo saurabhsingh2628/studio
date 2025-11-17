@@ -77,6 +77,7 @@ export function OsiModelVisualizer() {
   };
 
   const simulationData = `Current step: ${step}, Direction: ${direction}, Active Layer: ${activeLayer.name}`;
+  const performanceMetrics = `User is viewing the OSI Model simulation, currently at Layer ${activeLayer.layer} (${activeLayer.name}) during the ${direction === 'down' ? 'encapsulation' : 'decapsulation'} process.`;
 
   return (
     <Tabs defaultValue="visualizer">
@@ -132,9 +133,9 @@ export function OsiModelVisualizer() {
                             <p>{activeLayer.details}</p>
                             <AIAssistant 
                               activityType="simulation" 
-                              topic={`OSI Model ${activeLayer.name} Layer`}
+                              topic={`OSI Model - ${activeLayer.name} Layer`}
                               simulationData={simulationData}
-                              performanceMetrics={`Viewing details for ${activeLayer.name} layer.`}
+                              performanceMetrics={performanceMetrics}
                             />
                         </CardContent>
                     </Card>

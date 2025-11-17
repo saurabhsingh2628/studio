@@ -192,9 +192,9 @@ function StopAndWaitVisualizer() {
           </Button>
           <AIAssistant
             activityType="simulation"
-            topic={`Stop-and-Wait ARQ - ${scenario}`}
+            topic={`Stop-and-Wait ARQ Protocol`}
             simulationData={simulationData}
-            performanceMetrics="User is viewing the Stop-and-Wait ARQ simulation."
+            performanceMetrics={`User is viewing the Stop-and-Wait ARQ simulation for the "${scenario}" scenario.`}
           />
         </div>
       </CardContent>

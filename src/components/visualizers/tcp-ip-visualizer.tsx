@@ -81,6 +81,7 @@ function HandshakeVisualizer() {
   };
 
   const simulationData = `Current step: ${step}, State: ${currentStep.name}, Client: ${currentStep.clientState}, Server: ${currentStep.serverState}`;
+  const performanceMetrics = `User is viewing the TCP 3-Way Handshake simulation, currently at the "${currentStep.name}" step.`;
 
 
   return (
@@ -145,9 +146,9 @@ function HandshakeVisualizer() {
           </Button>
           <AIAssistant 
             activityType="simulation" 
-            topic={`TCP 3-Way Handshake - ${currentStep.name}`}
+            topic={`TCP 3-Way Handshake`}
             simulationData={simulationData}
-            performanceMetrics={`Viewing step ${step+1} of the handshake.`}
+            performanceMetrics={performanceMetrics}
             />
         </div>
       </CardContent>
@@ -231,6 +232,10 @@ function SlidingWindowVisualizer() {
     }
     return () => clearTimeout(timer);
   }, [isAnimating, packets, windowStart]);
+  
+  const simulationData = `Window Start: ${windowStart}, Packets status: ${packets.join(', ')}`;
+  const performanceMetrics = `User is viewing the TCP Sliding Window simulation. The window starts at packet ${windowStart + 1}.`;
+
 
   return (
     <Card>
@@ -287,9 +292,9 @@ function SlidingWindowVisualizer() {
           </Button>
           <AIAssistant 
             activityType="simulation" 
-            topic="TCP Sliding Window"
-            simulationData={`Window Start: ${windowStart}, Packets status: ${packets.join(', ')}`}
-            performanceMetrics="User is viewing the TCP Sliding Window simulation." />
+            topic="TCP Sliding Window Data Transfer"
+            simulationData={simulationData}
+            performanceMetrics={performanceMetrics} />
         </div>
       </CardContent>
     </Card>
@@ -363,6 +368,7 @@ function UdpVisualizer() {
   }, [isAnimating, packets]);
 
   const simulationData = `Packets: ${packets.map(p => `${p.id}: ${p.status}`).join(', ')}`;
+  const performanceMetrics = `User is viewing the UDP Data Transfer simulation. The current status is: ${info}`;
 
   return (
      <Card>
@@ -420,9 +426,9 @@ function UdpVisualizer() {
           </Button>
           <AIAssistant 
             activityType="simulation" 
-            topic="UDP Protocol"
+            topic="UDP Data Transfer"
             simulationData={simulationData}
-            performanceMetrics="User is viewing the UDP Protocol simulation." />
+            performanceMetrics={performanceMetrics} />
         </div>
       </CardContent>
     </Card>
